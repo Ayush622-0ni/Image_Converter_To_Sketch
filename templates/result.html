@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sketch Result</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>🎨 Your Sketch is Ready!</h1>
+    <img src="{{ sketch_image }}" alt="Sketch Image" class="result-image">
+    <a href="/">Convert Another Image</a>
+  </div>
+</body>
+</html>
