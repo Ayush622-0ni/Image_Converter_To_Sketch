@@ -8,3 +8,4 @@ CREATE TABLE images (
     upload_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 SELECT*FROM images;
+git remote add origin https://github.com/DeepikaGoswami1/Image_Converter_To_Sketch
