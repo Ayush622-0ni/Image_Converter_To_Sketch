@@ -1,0 +1,6 @@
+flask
+opencv 
+mysql.connector
+datetime 
+os 
+sys
