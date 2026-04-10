@@ -1,11 +1,10 @@
 import sys
 sys.stdout.reconfigure(encoding='utf-8')
 
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect, url_for
 import os
 import cv2
-from datetime import datetime
-import mysql.connector
+import uuid
 
 app = Flask(__name__)
 
@@ -15,16 +14,6 @@ app.config['SKETCH_FOLDER'] = 'static/sketches'
 
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 os.makedirs(app.config['SKETCH_FOLDER'], exist_ok=True)
-
-
-mydb = mysql.connector.connect(
-    host="localhost",
-    user="root",
-    password="Ayush@123",   
-    database="image_sketch_db"
-)
-cursor = mydb.cursor()
-
 
 def convert_to_sketch(input_path, output_path):
     print("🖼️ Original Image Path:", input_path)
@@ -45,36 +34,37 @@ def convert_to_sketch(input_path, output_path):
     return True
 
 
-@app.route('/', methods=['GET', 'POST'])
+@app.route('/')
 def index():
-    sketch_path = None
-    original_path = None
+    return render_template('index.html')
 
+@app.route('/upload', methods=['GET', 'POST'])
+def upload():
     if request.method == 'POST':
         file = request.files['image']
         if file and file.filename != '':
-            filename = file.filename
+            # Add unique ID to prevent browser caching old broken images
+            unique_id = str(uuid.uuid4())[:8]
+            filename = f"{unique_id}_{file.filename}"
             upload_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
             sketch_path = os.path.join(app.config['SKETCH_FOLDER'], f"sketch_{filename}")
 
-            
             file.save(upload_path)
             print("📂 Image uploaded and saved at:", upload_path)
 
-    
             success = convert_to_sketch(upload_path, sketch_path)
             if success:
-                sql = "INSERT INTO images (original_path, sketch_path, upload_time) VALUES (%s, %s, %s)"
-                val = (upload_path, sketch_path, datetime.now())
-                cursor.execute(sql, val)
-                mydb.commit()
-                print("💾 Data saved to MySQL successfully!")
-
-            
-                original_path = f"/{upload_path}"
-                sketch_path = f"/{sketch_path}"
+                orig_route = url_for('static', filename=f"uploads/{filename}")
+                sketch_route = url_for('static', filename=f"sketches/sketch_{filename}")
+                return redirect(url_for('result', orig=orig_route, sketch=sketch_route))
     
-    return render_template('index.html', original_image=original_path, sketch_image=sketch_path)
+    return render_template('upload.html')
+
+@app.route('/result')
+def result():
+    orig = request.args.get('orig')
+    sketch = request.args.get('sketch')
+    return render_template('result.html', original_image=orig, sketch_image=sketch)
+
 if __name__ == '__main__':
     app.run(debug=True)
-

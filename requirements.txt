@@ -1,6 +1,3 @@
-flask
-opencv 
-mysql.connector
-datetime 
-os 
-sys
+Flask
+opencv-python-headless
+gunicorn

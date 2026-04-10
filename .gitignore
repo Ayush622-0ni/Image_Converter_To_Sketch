@@ -1,0 +1,7 @@
+/static/uploads/*
+!/static/uploads/.gitkeep
+/static/sketches/*
+!/static/sketches/.gitkeep
+__pycache__/
+*.pyc
+.env

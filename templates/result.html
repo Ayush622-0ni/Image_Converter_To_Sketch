@@ -2,14 +2,336 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Sketch Result</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <title>Result | Premium Sketch Gallery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Outfit:wght@300;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Outfit", sans-serif;
+      min-height: 100vh;
+      background: #020202;
+      color: #fff;
+      perspective: 2000px; /* Enhanced depth */
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    /* Ambient Spotlight Background */
+    .spotlights {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: 
+        radial-gradient(circle at 30% 0%, rgba(0, 212, 255, 0.3) 0%, transparent 70%),
+        radial-gradient(circle at 70% 0%, rgba(255, 0, 204, 0.3) 0%, transparent 70%);
+      z-index: -1;
+    }
+
+    canvas#dust {
+      position: fixed;
+      top: 0; left: 0; 
+      width: 100vw; height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    h1 {
+      font-family: "Cinzel", serif;
+      font-size: 4rem;
+      text-align: center;
+      margin-top: 20px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      letter-spacing: 5px;
+      background: linear-gradient(to bottom, #ffffff, #e0e0e0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: dropDownTitle 2s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      z-index: 10;
+    }
+    
+    @keyframes dropDownTitle {
+      0% { transform: translateY(-100px) scale(1.5); filter: blur(10px); opacity: 0; }
+      100% { transform: translateY(0) scale(1); filter: blur(0); opacity: 1; }
+    }
+
+    .gallery-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 80px;
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 40px;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Ultra-Premium 3D Pedestal Card */
+    .art-piece {
+      position: relative;
+      width: 45%;
+      min-width: 300px;
+      max-width: 500px;
+      transform-style: preserve-3d;
+      animation: riseUp 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .art-piece:nth-child(1) { animation-delay: 0.2s; }
+    .art-piece:nth-child(2) { animation-delay: 0.5s; }
+
+    @keyframes riseUp {
+      0% { transform: translateY(200px) rotateX(20deg) scale(0.8); opacity: 0; filter: drop-shadow(0 0 0 rgba(0,0,0,0)); }
+      100% { transform: translateY(0) rotateX(0deg) scale(1); opacity: 1; filter: drop-shadow(0 30px 50px rgba(0,0,0,0.8)); }
+    }
+
+    .card {
+      background: rgba(20, 20, 25, 0.6);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 20px;
+      backdrop-filter: blur(20px);
+      transition: all 0.2s ease-out;
+      transform-style: preserve-3d;
+      will-change: transform;
+      position: relative;
+    }
+    
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      border-radius: 12px;
+      box-shadow: inset 0 0 30px rgba(255,255,255,0.05);
+      pointer-events: none;
+    }
+
+    .card h3 {
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 300;
+      color: #ccc;
+      transform: translateZ(40px); /* Pops title out */
+    }
+
+    .img-wrapper {
+      position: relative;
+      border-radius: 8px;
+      transform: translateZ(60px); /* Strongly pops image out */
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      overflow: hidden;
+    }
+
+    /* Dramatic Box Reflection mimicking shiny gallery floor */
+    .img-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      -webkit-box-reflect: below 10px linear-gradient(transparent 60%, rgba(0,0,0,0.4));
+      transition: transform 0.5s;
+    }
+    
+    .img-wrapper::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: linear-gradient(105deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0) 100%);
+      transform: translateX(-100%);
+      transition: 0.6s;
+    }
+    .card:hover .img-wrapper::after {
+      transform: translateX(100%);
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 80px;
+      margin-bottom: 50px;
+      z-index: 10;
+      position: relative;
+      animation: fadeIn 2s 1s both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn-glow {
+      position: relative;
+      padding: 15px 50px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 4px;
+      text-decoration: none;
+      overflow: hidden;
+      transition: 0.4s;
+      cursor: pointer;
+    }
+    
+    .btn-glow::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: linear-gradient(90deg, #00d2ff, #ff00cc);
+      z-index: -1;
+      opacity: 0;
+      transition: 0.4s;
+    }
+
+    .btn-glow:hover {
+      border-color: transparent;
+      box-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+      transform: scale(1.05);
+    }
+    
+    .btn-glow:hover::before {
+      opacity: 1;
+    }
+
+    .btn-home {
+      color: #666;
+      text-decoration: none;
+      margin-top: 25px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: 0.3s;
+    }
+    .btn-home:hover {
+      color: #fff;
+    }
+
+  </style>
 </head>
 <body>
-  <div class="container">
-    <h1>🎨 Your Sketch is Ready!</h1>
-    <img src="{{ sketch_image }}" alt="Sketch Image" class="result-image">
-    <a href="/">Convert Another Image</a>
+
+  <div class="spotlights"></div>
+  <canvas id="dust"></canvas>
+
+  <h1>Masterpiece Unveiled</h1>
+
+  <div class="gallery-container">
+    <div class="art-piece">
+      <div class="card">
+        <h3>Original</h3>
+        <div class="img-wrapper">
+          <img src="{{ original_image }}" alt="Original Image">
+        </div>
+      </div>
+    </div>
+
+    <div class="art-piece">
+      <div class="card">
+        <h3>Sketch</h3>
+        <div class="img-wrapper">
+          <img src="{{ sketch_image }}" alt="Sketch Image">
+        </div>
+      </div>
+    </div>
   </div>
+
+  <div class="controls">
+    <a href="{{ sketch_image }}" download="sketch_output.jpg" class="btn-glow" style="margin-bottom: 20px; background: linear-gradient(90deg, #00d2ff, #ff00cc); color: white; -webkit-text-fill-color: initial;">Download Sketch</a>
+    <a href="/upload" class="btn-glow">Transmute Another</a>
+    <a href="/" class="btn-home">Return to Sanctuary</a>
+  </div>
+
+  <script>
+    // Premium 3D Tilt Effect
+    const cards = document.querySelectorAll('.card');
+    
+    cards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        
+        // Exaggerated 3D movement for "amazing" look
+        const rotateX = ((y - centerY) / centerY) * -12; 
+        const rotateY = ((x - centerX) / centerX) * 12;
+        
+        card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        // Smooth snap back
+        card.style.transform = `rotateX(0deg) rotateY(0deg)`;
+      });
+    });
+
+    // Ambient Dust Particle Canvas
+    const canvas = document.getElementById('dust');
+    const ctx = canvas.getContext('2d');
+    let particlesArray;
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    class Particle {
+      constructor(x, y, directionX, directionY, size, color) {
+        this.x = x; this.y = y;
+        this.directionX = directionX; this.directionY = directionY;
+        this.size = size; this.color = color;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+      }
+      update() {
+        if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
+        if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
+        this.x += this.directionX;
+        this.y += this.directionY;
+        this.draw();
+      }
+    }
+
+    function init() {
+      particlesArray = [];
+      let numberOfParticles = (canvas.height * canvas.width) / 15000;
+      for (let i = 0; i < numberOfParticles; i++) {
+        let size = (Math.random() * 2) + 0.5;
+        let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+        let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+        let directionX = (Math.random() * 0.4) - 0.2;
+        let directionY = (Math.random() * 0.4) - 0.2;
+        let color = `rgba(255, 255, 255, ${Math.random() * 0.4})`;
+        particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      ctx.clearRect(0,0,innerWidth, innerHeight);
+      for (let i = 0; i < particlesArray.length; i++) {
+        particlesArray[i].update();
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      canvas.width = innerWidth; canvas.height = innerHeight;
+      init();
+    });
+
+    init(); animate();
+  </script>
 </body>
 </html>
