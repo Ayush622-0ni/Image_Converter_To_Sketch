@@ -41,20 +41,5 @@ It features an ultra-premium, dark-themed 3D user interface, hardware-level imag
 ---
 
 ## 🌐 Deploying to Render (Public Link)
+public link : https://image-converter-to-sketch-vueo.onrender.com
 
-This project has been specifically optimized for deployment on the **Render Free Tier**.
-
-1. Push this entire project folder to a GitHub repository.
-2. Sign in to [Render](https://render.com/).
-3. Click **New** -> **Web Service**.
-4. Connect the GitHub repository you just created.
-5. Apply the following settings:
-   *   **Environment:** Python 3
-   *   **Build Command:** `pip install -r requirements.txt`
-   *   **Start Command:** `gunicorn app:app` (or let Render use the included `Procfile`)
-   *   **Instance Type:** Free
-6. Click **Create Web Service**. 
-
-Within minutes, your project will be assigned a live `.onrender.com` URL so anyone in the world can generate sketches!
-
-*Note: The Render Free Tier uses an ephemeral filesystem. Sketch files are deleted automatically after the server sleeps, saving cloud space!*
